@@ -1,0 +1,22 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+
+  godseye-cache-proxy:
+    image: python:3.12-slim
+    working_dir: /app
+    volumes:
+      - ./godseye-free-overlay:/app:ro
+      - godseye_cache:/data
+    command: ["python", "/app/provider_cache_proxy.py", "--host", "0.0.0.0", "--port", "8787", "--db", "/data/godseye_cache.db"]
+    ports:
+      - "8787:8787"
+    restart: unless-stopped
+
+volumes:
+  ollama_data:
+  godseye_cache:
